@@ -1,0 +1,135 @@
+openapi: 3.0.3
+info:
+  title: Sun Life Organization API
+  description: REST API to manage Line of Business, Category, Hub, Squad, Individuals, and Managers
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080/api
+
+paths:
+  /lobs:
+    get:
+      summary: Get all Line of Businesses
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LineOfBusinessList'
+
+    post:
+      summary: Create a new Line of Business
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LineOfBusinessInput'
+      responses:
+        '201':
+          description: Created
+
+  /hierarchy:
+    get:
+      summary: Get full hierarchy for visualization
+      responses:
+        '200':
+          description: JSON tree of org structure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hierarchy'
+
+components:
+  schemas:
+    Manager:
+      type: object
+      properties:
+        managerId:
+          type: integer
+        managerName:
+          type: string
+        email:
+          type: string
+
+    Individual:
+      type: object
+      properties:
+        individualId:
+          type: integer
+        fullName:
+          type: string
+        role:
+          type: string
+        squadId:
+          type: integer
+        reportsTo:
+          type: string
+
+    Squad:
+      type: object
+      properties:
+        squadId:
+          type: integer
+        squadName:
+          type: string
+        ownerManager:
+          $ref: '#/components/schemas/Manager'
+        individuals:
+          type: array
+          items:
+            $ref: '#/components/schemas/Individual'
+
+    Hub:
+      type: object
+      properties:
+        hubId:
+          type: integer
+        hubName:
+          type: string
+        ownerManager:
+          $ref: '#/components/schemas/Manager'
+        squads:
+          type: array
+          items:
+            $ref: '#/components/schemas/Squad'
+
+    Category:
+      type: object
+      properties:
+        categoryId:
+          type: integer
+        categoryName:
+          type: string
+        type:
+          type: string
+        ownerManager:
+          $ref: '#/components/schemas/Manager'
+        hubs:
+          type: array
+          items:
+            $ref: '#/components/schemas/Hub'
+
+    LineOfBusiness:
+      type: object
+      properties:
+        lobId:
+          type: integer
+        lobName:
+          type: string
+        ownerManager:
+          $ref: '#/components/schemas/Manager'
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/Category'
+
+    Hierarchy:
+      type: object
+      properties:
+        lineOfBusiness:
+          type: array
+          items:
+            $ref: '#/components/schemas/LineOfBusiness'
